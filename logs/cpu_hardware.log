@@ -1,0 +1,16 @@
+# 2026-12-26T21:41:58Z
+CPU(s):                               20
+Model name:                           13th Gen Intel(R) Core(TM) i7-13700H
+Thread(s) per core:                   2
+Core(s) per socket:                   10
+Hypervisor vendor:                    Microsoft
+Virtualization type:                  full
+L1d cache:                            480 KiB (10 instances)
+L2 cache:                             12.5 MiB (10 instances)
+L3 cache:                             24 MiB (1 instance)
+MemTotal:        7929000 kB
+Linux 6.6.87.2-microsoft-standard-WSL2
+Ubuntu 24.04.5 LTS
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+mpirun (Open MPI) 4.1.6
+flags: CFLAGS = -O3 -march=native -Wall -Wextra -std=gnu11 -fopenmp

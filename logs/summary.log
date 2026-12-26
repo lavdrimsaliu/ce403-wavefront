@@ -1,0 +1,26 @@
+# summary  2026-12-26T21:41:58Z  6.6.87.2-microsoft-standard-WSL2
+version=seq cores=1 N=100000 M=100000 id=1006646 run=1 best=38 i=50175 j=23837 checksum=538482052 time=8.794941 peak_kB=2720
+version=omp_diag cores=14 N=100000 M=100000 id=1006646 run=1 best=38 i=50175 j=23837 checksum=538482052 time=2.402398 peak_kB=3360
+version=omp_tiled cores=14 T=512 N=100000 M=100000 id=1006646 run=1 best=38 i=50175 j=23837 checksum=538482052 time=1.836574 peak_kB=2240
+version=mpi cores=14 P=14 Bh=16 N=100000 M=100000 id=1006646 run=1 best=38 i=50175 j=23837 checksum=538482052 time=1.782090 peak_kB=15168
+version=hybrid cores=14 P=2 threads=7 Bh=4096 T=256 N=100000 M=100000 id=1006646 run=1 best=38 i=50175 j=23837 checksum=538482052 time=2.625069 peak_kB=14848
+version=seq cores=1 N=100000 M=100000 id=1006646 run=2 best=38 i=50175 j=23837 checksum=538482052 time=11.293243 peak_kB=2720
+version=omp_diag cores=14 N=100000 M=100000 id=1006646 run=2 best=38 i=50175 j=23837 checksum=538482052 time=6.927728 peak_kB=3200
+version=omp_tiled cores=14 T=512 N=100000 M=100000 id=1006646 run=2 best=38 i=50175 j=23837 checksum=538482052 time=2.666509 peak_kB=2080
+version=mpi cores=14 P=14 Bh=16 N=100000 M=100000 id=1006646 run=2 best=38 i=50175 j=23837 checksum=538482052 time=2.189079 peak_kB=14984
+version=hybrid cores=14 P=2 threads=7 Bh=4096 T=256 N=100000 M=100000 id=1006646 run=2 best=38 i=50175 j=23837 checksum=538482052 time=2.879231 peak_kB=15168
+version=seq cores=1 N=100000 M=100000 id=1006646 run=3 best=38 i=50175 j=23837 checksum=538482052 time=9.087061 peak_kB=2880
+version=omp_diag cores=14 N=100000 M=100000 id=1006646 run=3 best=38 i=50175 j=23837 checksum=538482052 time=2.712096 peak_kB=3200
+version=omp_tiled cores=14 T=512 N=100000 M=100000 id=1006646 run=3 best=38 i=50175 j=23837 checksum=538482052 time=1.901767 peak_kB=2400
+version=mpi cores=14 P=14 Bh=16 N=100000 M=100000 id=1006646 run=3 best=38 i=50175 j=23837 checksum=538482052 time=2.123926 peak_kB=15008
+version=hybrid cores=14 P=2 threads=7 Bh=4096 T=256 N=100000 M=100000 id=1006646 run=3 best=38 i=50175 j=23837 checksum=538482052 time=3.260048 peak_kB=14940
+version=seq cores=1 N=100000 M=100000 id=1006646 run=4 best=38 i=50175 j=23837 checksum=538482052 time=9.250374 peak_kB=2560
+version=omp_diag cores=14 N=100000 M=100000 id=1006646 run=4 best=38 i=50175 j=23837 checksum=538482052 time=2.607682 peak_kB=3200
+version=omp_tiled cores=14 T=512 N=100000 M=100000 id=1006646 run=4 best=38 i=50175 j=23837 checksum=538482052 time=1.875231 peak_kB=2240
+version=mpi cores=14 P=14 Bh=16 N=100000 M=100000 id=1006646 run=4 best=38 i=50175 j=23837 checksum=538482052 time=2.054998 peak_kB=15076
+version=hybrid cores=14 P=2 threads=7 Bh=4096 T=256 N=100000 M=100000 id=1006646 run=4 best=38 i=50175 j=23837 checksum=538482052 time=2.940636 peak_kB=15132
+version=seq cores=1 N=100000 M=100000 id=1006646 run=5 best=38 i=50175 j=23837 checksum=538482052 time=9.251540 peak_kB=2880
+version=omp_diag cores=14 N=100000 M=100000 id=1006646 run=5 best=38 i=50175 j=23837 checksum=538482052 time=2.724389 peak_kB=3200
+version=omp_tiled cores=14 T=512 N=100000 M=100000 id=1006646 run=5 best=38 i=50175 j=23837 checksum=538482052 time=1.868532 peak_kB=2080
+version=mpi cores=14 P=14 Bh=16 N=100000 M=100000 id=1006646 run=5 best=38 i=50175 j=23837 checksum=538482052 time=2.154853 peak_kB=15084
+version=hybrid cores=14 P=2 threads=7 Bh=4096 T=256 N=100000 M=100000 id=1006646 run=5 best=38 i=50175 j=23837 checksum=538482052 time=2.800907 peak_kB=15008

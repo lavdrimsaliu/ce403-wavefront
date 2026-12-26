@@ -1,0 +1,96 @@
+# openmp_threads  2026-12-26T21:35:53Z  6.6.87.2-microsoft-standard-WSL2
+version=seq threads=1 N=50000 M=50000 id=1006646 run=1 best=35 i=249 j=45721 checksum=2281660851 time=2.114847
+version=omp_diag threads=1 N=50000 M=50000 id=1006646 run=1 best=35 i=249 j=45721 checksum=2281660851 time=2.770429
+version=omp_tiled threads=1 T=512 N=50000 M=50000 id=1006646 run=1 best=35 i=249 j=45721 checksum=2281660851 time=2.317324
+version=omp_diag threads=2 N=50000 M=50000 id=1006646 run=1 best=35 i=249 j=45721 checksum=2281660851 time=3.049205
+version=omp_tiled threads=2 T=512 N=50000 M=50000 id=1006646 run=1 best=35 i=249 j=45721 checksum=2281660851 time=1.266722
+version=omp_diag threads=4 N=50000 M=50000 id=1006646 run=1 best=35 i=249 j=45721 checksum=2281660851 time=0.768849
+version=omp_tiled threads=4 T=512 N=50000 M=50000 id=1006646 run=1 best=35 i=249 j=45721 checksum=2281660851 time=0.907459
+version=omp_diag threads=6 N=50000 M=50000 id=1006646 run=1 best=35 i=249 j=45721 checksum=2281660851 time=0.630146
+version=omp_tiled threads=6 T=512 N=50000 M=50000 id=1006646 run=1 best=35 i=249 j=45721 checksum=2281660851 time=0.654574
+version=omp_diag threads=8 N=50000 M=50000 id=1006646 run=1 best=35 i=249 j=45721 checksum=2281660851 time=0.871036
+version=omp_tiled threads=8 T=512 N=50000 M=50000 id=1006646 run=1 best=35 i=249 j=45721 checksum=2281660851 time=0.646691
+version=omp_diag threads=10 N=50000 M=50000 id=1006646 run=1 best=35 i=249 j=45721 checksum=2281660851 time=0.784081
+version=omp_tiled threads=10 T=512 N=50000 M=50000 id=1006646 run=1 best=35 i=249 j=45721 checksum=2281660851 time=0.572072
+version=omp_diag threads=12 N=50000 M=50000 id=1006646 run=1 best=35 i=249 j=45721 checksum=2281660851 time=0.689268
+version=omp_tiled threads=12 T=512 N=50000 M=50000 id=1006646 run=1 best=35 i=249 j=45721 checksum=2281660851 time=0.501238
+version=omp_diag threads=14 N=50000 M=50000 id=1006646 run=1 best=35 i=249 j=45721 checksum=2281660851 time=0.769269
+version=omp_tiled threads=14 T=512 N=50000 M=50000 id=1006646 run=1 best=35 i=249 j=45721 checksum=2281660851 time=0.479922
+version=omp_diag threads=20 N=50000 M=50000 id=1006646 run=1 best=35 i=249 j=45721 checksum=2281660851 time=0.877350
+version=omp_tiled threads=20 T=512 N=50000 M=50000 id=1006646 run=1 best=35 i=249 j=45721 checksum=2281660851 time=0.538305
+version=seq threads=1 N=50000 M=50000 id=1006646 run=2 best=35 i=249 j=45721 checksum=2281660851 time=2.329402
+version=omp_diag threads=1 N=50000 M=50000 id=1006646 run=2 best=35 i=249 j=45721 checksum=2281660851 time=2.888981
+version=omp_tiled threads=1 T=512 N=50000 M=50000 id=1006646 run=2 best=35 i=249 j=45721 checksum=2281660851 time=2.440346
+version=omp_diag threads=2 N=50000 M=50000 id=1006646 run=2 best=35 i=249 j=45721 checksum=2281660851 time=1.478035
+version=omp_tiled threads=2 T=512 N=50000 M=50000 id=1006646 run=2 best=35 i=249 j=45721 checksum=2281660851 time=2.124055
+version=omp_diag threads=4 N=50000 M=50000 id=1006646 run=2 best=35 i=249 j=45721 checksum=2281660851 time=1.354976
+version=omp_tiled threads=4 T=512 N=50000 M=50000 id=1006646 run=2 best=35 i=249 j=45721 checksum=2281660851 time=0.824791
+version=omp_diag threads=6 N=50000 M=50000 id=1006646 run=2 best=35 i=249 j=45721 checksum=2281660851 time=0.981281
+version=omp_tiled threads=6 T=512 N=50000 M=50000 id=1006646 run=2 best=35 i=249 j=45721 checksum=2281660851 time=0.772812
+version=omp_diag threads=8 N=50000 M=50000 id=1006646 run=2 best=35 i=249 j=45721 checksum=2281660851 time=0.962685
+version=omp_tiled threads=8 T=512 N=50000 M=50000 id=1006646 run=2 best=35 i=249 j=45721 checksum=2281660851 time=0.608805
+version=omp_diag threads=10 N=50000 M=50000 id=1006646 run=2 best=35 i=249 j=45721 checksum=2281660851 time=0.903766
+version=omp_tiled threads=10 T=512 N=50000 M=50000 id=1006646 run=2 best=35 i=249 j=45721 checksum=2281660851 time=0.553590
+version=omp_diag threads=12 N=50000 M=50000 id=1006646 run=2 best=35 i=249 j=45721 checksum=2281660851 time=0.796040
+version=omp_tiled threads=12 T=512 N=50000 M=50000 id=1006646 run=2 best=35 i=249 j=45721 checksum=2281660851 time=0.536429
+version=omp_diag threads=14 N=50000 M=50000 id=1006646 run=2 best=35 i=249 j=45721 checksum=2281660851 time=0.662180
+version=omp_tiled threads=14 T=512 N=50000 M=50000 id=1006646 run=2 best=35 i=249 j=45721 checksum=2281660851 time=0.497291
+version=omp_diag threads=20 N=50000 M=50000 id=1006646 run=2 best=35 i=249 j=45721 checksum=2281660851 time=1.087539
+version=omp_tiled threads=20 T=512 N=50000 M=50000 id=1006646 run=2 best=35 i=249 j=45721 checksum=2281660851 time=0.612798
+version=seq threads=1 N=50000 M=50000 id=1006646 run=3 best=35 i=249 j=45721 checksum=2281660851 time=2.351556
+version=omp_diag threads=1 N=50000 M=50000 id=1006646 run=3 best=35 i=249 j=45721 checksum=2281660851 time=2.946800
+version=omp_tiled threads=1 T=512 N=50000 M=50000 id=1006646 run=3 best=35 i=249 j=45721 checksum=2281660851 time=2.426512
+version=omp_diag threads=2 N=50000 M=50000 id=1006646 run=3 best=35 i=249 j=45721 checksum=2281660851 time=1.506262
+version=omp_tiled threads=2 T=512 N=50000 M=50000 id=1006646 run=3 best=35 i=249 j=45721 checksum=2281660851 time=1.363701
+version=omp_diag threads=4 N=50000 M=50000 id=1006646 run=3 best=35 i=249 j=45721 checksum=2281660851 time=0.829012
+version=omp_tiled threads=4 T=512 N=50000 M=50000 id=1006646 run=3 best=35 i=249 j=45721 checksum=2281660851 time=0.891585
+version=omp_diag threads=6 N=50000 M=50000 id=1006646 run=3 best=35 i=249 j=45721 checksum=2281660851 time=1.016262
+version=omp_tiled threads=6 T=512 N=50000 M=50000 id=1006646 run=3 best=35 i=249 j=45721 checksum=2281660851 time=0.639849
+version=omp_diag threads=8 N=50000 M=50000 id=1006646 run=3 best=35 i=249 j=45721 checksum=2281660851 time=1.025451
+version=omp_tiled threads=8 T=512 N=50000 M=50000 id=1006646 run=3 best=35 i=249 j=45721 checksum=2281660851 time=0.604811
+version=omp_diag threads=10 N=50000 M=50000 id=1006646 run=3 best=35 i=249 j=45721 checksum=2281660851 time=0.900712
+version=omp_tiled threads=10 T=512 N=50000 M=50000 id=1006646 run=3 best=35 i=249 j=45721 checksum=2281660851 time=0.580286
+version=omp_diag threads=12 N=50000 M=50000 id=1006646 run=3 best=35 i=249 j=45721 checksum=2281660851 time=0.805664
+version=omp_tiled threads=12 T=512 N=50000 M=50000 id=1006646 run=3 best=35 i=249 j=45721 checksum=2281660851 time=0.527071
+version=omp_diag threads=14 N=50000 M=50000 id=1006646 run=3 best=35 i=249 j=45721 checksum=2281660851 time=0.661073
+version=omp_tiled threads=14 T=512 N=50000 M=50000 id=1006646 run=3 best=35 i=249 j=45721 checksum=2281660851 time=0.535931
+version=omp_diag threads=20 N=50000 M=50000 id=1006646 run=3 best=35 i=249 j=45721 checksum=2281660851 time=1.278496
+version=omp_tiled threads=20 T=512 N=50000 M=50000 id=1006646 run=3 best=35 i=249 j=45721 checksum=2281660851 time=0.700058
+version=seq threads=1 N=50000 M=50000 id=1006646 run=4 best=35 i=249 j=45721 checksum=2281660851 time=2.605502
+version=omp_diag threads=1 N=50000 M=50000 id=1006646 run=4 best=35 i=249 j=45721 checksum=2281660851 time=2.964271
+version=omp_tiled threads=1 T=512 N=50000 M=50000 id=1006646 run=4 best=35 i=249 j=45721 checksum=2281660851 time=2.498599
+version=omp_diag threads=2 N=50000 M=50000 id=1006646 run=4 best=35 i=249 j=45721 checksum=2281660851 time=2.128404
+version=omp_tiled threads=2 T=512 N=50000 M=50000 id=1006646 run=4 best=35 i=249 j=45721 checksum=2281660851 time=2.277409
+version=omp_diag threads=4 N=50000 M=50000 id=1006646 run=4 best=35 i=249 j=45721 checksum=2281660851 time=1.079755
+version=omp_tiled threads=4 T=512 N=50000 M=50000 id=1006646 run=4 best=35 i=249 j=45721 checksum=2281660851 time=0.775713
+version=omp_diag threads=6 N=50000 M=50000 id=1006646 run=4 best=35 i=249 j=45721 checksum=2281660851 time=0.805950
+version=omp_tiled threads=6 T=512 N=50000 M=50000 id=1006646 run=4 best=35 i=249 j=45721 checksum=2281660851 time=0.727538
+version=omp_diag threads=8 N=50000 M=50000 id=1006646 run=4 best=35 i=249 j=45721 checksum=2281660851 time=1.033528
+version=omp_tiled threads=8 T=512 N=50000 M=50000 id=1006646 run=4 best=35 i=249 j=45721 checksum=2281660851 time=0.624829
+version=omp_diag threads=10 N=50000 M=50000 id=1006646 run=4 best=35 i=249 j=45721 checksum=2281660851 time=0.803568
+version=omp_tiled threads=10 T=512 N=50000 M=50000 id=1006646 run=4 best=35 i=249 j=45721 checksum=2281660851 time=0.580944
+version=omp_diag threads=12 N=50000 M=50000 id=1006646 run=4 best=35 i=249 j=45721 checksum=2281660851 time=0.889531
+version=omp_tiled threads=12 T=512 N=50000 M=50000 id=1006646 run=4 best=35 i=249 j=45721 checksum=2281660851 time=0.553160
+version=omp_diag threads=14 N=50000 M=50000 id=1006646 run=4 best=35 i=249 j=45721 checksum=2281660851 time=0.661158
+version=omp_tiled threads=14 T=512 N=50000 M=50000 id=1006646 run=4 best=35 i=249 j=45721 checksum=2281660851 time=0.500646
+version=omp_diag threads=20 N=50000 M=50000 id=1006646 run=4 best=35 i=249 j=45721 checksum=2281660851 time=1.259760
+version=omp_tiled threads=20 T=512 N=50000 M=50000 id=1006646 run=4 best=35 i=249 j=45721 checksum=2281660851 time=0.614580
+version=seq threads=1 N=50000 M=50000 id=1006646 run=5 best=35 i=249 j=45721 checksum=2281660851 time=2.348719
+version=omp_diag threads=1 N=50000 M=50000 id=1006646 run=5 best=35 i=249 j=45721 checksum=2281660851 time=3.220067
+version=omp_tiled threads=1 T=512 N=50000 M=50000 id=1006646 run=5 best=35 i=249 j=45721 checksum=2281660851 time=2.517453
+version=omp_diag threads=2 N=50000 M=50000 id=1006646 run=5 best=35 i=249 j=45721 checksum=2281660851 time=1.831317
+version=omp_tiled threads=2 T=512 N=50000 M=50000 id=1006646 run=5 best=35 i=249 j=45721 checksum=2281660851 time=1.361300
+version=omp_diag threads=4 N=50000 M=50000 id=1006646 run=5 best=35 i=249 j=45721 checksum=2281660851 time=1.517537
+version=omp_tiled threads=4 T=512 N=50000 M=50000 id=1006646 run=5 best=35 i=249 j=45721 checksum=2281660851 time=0.976124
+version=omp_diag threads=6 N=50000 M=50000 id=1006646 run=5 best=35 i=249 j=45721 checksum=2281660851 time=0.808799
+version=omp_tiled threads=6 T=512 N=50000 M=50000 id=1006646 run=5 best=35 i=249 j=45721 checksum=2281660851 time=0.640334
+version=omp_diag threads=8 N=50000 M=50000 id=1006646 run=5 best=35 i=249 j=45721 checksum=2281660851 time=1.049905
+version=omp_tiled threads=8 T=512 N=50000 M=50000 id=1006646 run=5 best=35 i=249 j=45721 checksum=2281660851 time=0.635412
+version=omp_diag threads=10 N=50000 M=50000 id=1006646 run=5 best=35 i=249 j=45721 checksum=2281660851 time=0.823463
+version=omp_tiled threads=10 T=512 N=50000 M=50000 id=1006646 run=5 best=35 i=249 j=45721 checksum=2281660851 time=0.585330
+version=omp_diag threads=12 N=50000 M=50000 id=1006646 run=5 best=35 i=249 j=45721 checksum=2281660851 time=0.720483
+version=omp_tiled threads=12 T=512 N=50000 M=50000 id=1006646 run=5 best=35 i=249 j=45721 checksum=2281660851 time=0.530245
+version=omp_diag threads=14 N=50000 M=50000 id=1006646 run=5 best=35 i=249 j=45721 checksum=2281660851 time=0.741967
+version=omp_tiled threads=14 T=512 N=50000 M=50000 id=1006646 run=5 best=35 i=249 j=45721 checksum=2281660851 time=0.513155
+version=omp_diag threads=20 N=50000 M=50000 id=1006646 run=5 best=35 i=249 j=45721 checksum=2281660851 time=1.482936
+version=omp_tiled threads=20 T=512 N=50000 M=50000 id=1006646 run=5 best=35 i=249 j=45721 checksum=2281660851 time=0.588933
