@@ -50,6 +50,7 @@ def line(ax, xs, ys, color, label, marker="o", **kw):
 def ref(ax, xs, ys, label): ax.plot(xs, ys, color=GRAY, lw=1.3, ls=(0, (6, 4)), label=label)
 def log2x(ax, xs):
     ax.set_xscale("log", base=2); ax.set_xticks(xs); ax.set_xticklabels([str(x) for x in xs]); ax.minorticks_off()
+def top_legend(ax): ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=8)   # above the plot
 def save(fig, name): fig.savefig(f"{OUT}/{name}.pdf"); plt.close(fig)
 
 # ================================================================ Part A
@@ -71,12 +72,12 @@ COPY_CELLS = 20000 * 20000
 
 fig, ax = plt.subplots(figsize=(4.6, 3.1))
 ts = list(tiled)
-ref(ax, [1, 12], [1, 12], "ideal")
+ref(ax, [1, 7], [1, 7], "ideal")
 line(ax, list(ceiling), list(ceiling.values()), AQUA, "independent copies (CPU ceiling)", "^")
 line(ax, ts, [seq_t / tiled[t] for t in ts], BLUE, "tiled, T = 512")
 line(ax, ts, [seq_t / diag[t] for t in ts], ORANGE, "anti-diagonal", "s")
-ax.set_xlabel("OpenMP threads"); ax.set_ylabel("speedup over sequential"); ax.set_xticks(ts); ax.set_ylim(0)
-ax.legend(fontsize=8)
+ax.set_xlabel("OpenMP threads"); ax.set_ylabel("speedup over sequential"); ax.set_xticks(ts); ax.set_ylim(0, 7)
+top_legend(ax)
 save(fig, "openmp_speedup")
 
 tile = medians(load("openmp_tilesize"), "T")
@@ -160,16 +161,16 @@ with open(f"{OUT}/blockheight_table.tex", "w") as f:
 
 strong = medians(load("mpi_strong"), "P"); weak = medians(load("mpi_weak"), "P"); Ps = list(strong)
 fig, (ax, ax2) = plt.subplots(1, 2, figsize=(6.6, 2.8))
-ref(ax, [1, 12], [1, 12], "ideal")
+ref(ax, [1, 7], [1, 7], "ideal")
 line(ax, list(ceiling), list(ceiling.values()), AQUA, "CPU ceiling", "^")
 line(ax, Ps, [seq_t / strong[p] for p in Ps], BLUE, "MPI")
-ax.set_xticks(Ps); ax.set_xlim(0, 15); ax.set_ylim(0); ax.set_xlabel("ranks P"); ax.set_ylabel("speedup over sequential")
-ax.set_title("strong scaling, N = M = 50,000"); ax.legend(fontsize=8)
+ax.set_xticks(Ps); ax.set_xlim(0, 15); ax.set_ylim(0, 7); ax.set_xlabel("ranks P"); ax.set_ylabel("speedup over sequential")
+ax.set_title("strong scaling, N = M = 50,000")
 ref(ax2, [1, 14], [1, 1], "ideal")
 line(ax2, list(ceiling)[:-1], [ceiling[k] / k for k in list(ceiling)[:-1]], AQUA, "CPU ceiling", "^")
 line(ax2, Ps, [weak[1] / weak[p] for p in Ps], BLUE, "MPI")
 ax2.set_xticks(Ps); ax2.set_ylim(0, 1.1); ax2.set_xlabel("ranks P"); ax2.set_ylabel("weak efficiency T(1) / T(P)")
-ax2.set_title("weak scaling, 5·10⁸ cells per rank"); ax2.legend(fontsize=8)
+ax2.set_title("weak scaling, 5·10⁸ cells per rank"); ax2.legend(fontsize=8, loc="lower left")
 save(fig, "mpi_scaling")
 with open(f"{OUT}/scaling_table.tex", "w") as f:
     for p in Ps:
@@ -199,15 +200,15 @@ gains = [100 * (hy[("hybrid", *s)] / hy[("hybrid_pipe", *s)] - 1) for s in split
 macro("HybridGainMin", min(gains), "{:.0f}"); macro("HybridGainMax", max(gains), "{:.0f}")
 macro("HybridPipeRel", 100 * pure / hy[("hybrid_pipe", *ps)], "{:.0f}")
 macro("HybridBarrierRel", 100 * pure / hy[("hybrid", *bs)], "{:.0f}")
-fig, ax = plt.subplots(figsize=(5.2, 2.7))
+fig, ax = plt.subplots(figsize=(5.2, 3.0))
 x = np.arange(len(splits))
 def gcups(v): return sweep_cells / v / 1e9
 ax.bar(x - 0.19, [gcups(hy[("hybrid", *s)]) for s in splits], 0.34, color=ORANGE, label="barrier per tile-diagonal")
 ax.bar(x + 0.19, [gcups(hy[("hybrid_pipe", *s)]) for s in splits], 0.34, color=BLUE, label="no barrier (tile-row pipeline)")
 ax.axhline(gcups(pure), color=GRAY, lw=1.3, ls=(0, (6, 4)), label=f"pure MPI, 12 ranks: {gcups(pure):.2f}")
 ax.set_xticks(x); ax.set_xticklabels([f"{p} x {t}" for p, t in splits]); ax.grid(axis="x", visible=False)
-ax.set_ylim(0, gcups(pure) * 1.45); ax.set_ylabel("GCUPS (12 cores)"); ax.set_xlabel("ranks x threads per rank")
-ax.legend(fontsize=8, loc="upper left")
+ax.set_ylim(0, 5); ax.set_ylabel("GCUPS (12 cores)"); ax.set_xlabel("ranks x threads per rank")
+top_legend(ax)
 save(fig, "hybrid")
 
 # ================================================================ Part C

@@ -1,0 +1,212 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,graphicx,booktabs,xcolor,listings,caption,float}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,frame=single,rulecolor=\color{gray!40},language=C,
+        commentstyle=\color{gray!70!black},aboveskip=6pt,belowskip=6pt}
+\graphicspath{{generated/}}
+\input{generated/numbers.tex}
+\newcommand{\Bh}{B_h}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\us}{\ensuremath{\,\mu\mathrm{s}}}
+\makeatletter\newcommand{\rows}[1]{\@@input generated/#1 }\makeatother   % \input that works inside tables
+\newcommand{\pending}[1]{\par\medskip\noindent\fcolorbox{red}{red!5}{\parbox{0.96\linewidth}{\textbf{PENDING:} #1}}\medskip\par}
+
+\title{Wavefronts at Scale: Parallel Local Sequence Alignment\\ with OpenMP, MPI and CUDA}
+\author{CE-403 Advances in Parallel Programming, term project\\[2pt] \input{author.tex}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Problem and setup}
+The Smith--Waterman table $H$ of two DNA sequences of length $N$ and $M$ is defined by
+\[ H_{i,j}=\max\bigl(0,\;H_{i-1,j-1}+s(A_i,B_j),\;H_{i-1,j}+g,\;H_{i,j-1}+g\bigr),\qquad H_{i,0}=H_{0,j}=0 . \]
+Every program prints the best score, its first position in row-major order, and the sum of all cells modulo $2^{32}$.
+The table itself is never stored: all versions keep only borders, which is $O(N+M)$ memory.
+
+\paragraph{Personal parameters.} ID $k=1006646$, so the seed is $1000k+17=1006646017$ and $k \bmod 8 = 6$:
+match $2$, mismatch $-3$, gap $-5$. For $N=M=100{,}000$ all versions print\\
+\centerline{\code{\ResultLine}}
+
+\paragraph{Hardware and software} (\code{logs/cpu\_hardware.log}, \code{logs/cuda\_hardware.log}).
+CPU: Intel Core i7-13700H, a laptop processor with 14 physical cores of two kinds (6 fast P-cores with two hardware threads each and 8 slower E-cores, 20 hardware threads), 24\,MB L3.
+The programs run in an Ubuntu 24.04 container under WSL2 with 8\,GB of memory. The virtual machine reports 10 cores with 2 threads, so P- and E-cores cannot be told apart and threads cannot be pinned to one kind.
+GCC 13.3 with \code{-O3 -march=native -fopenmp}, Open MPI 4.1.6 (shared memory, one node).
+There is no NVIDIA GPU in this machine; Part C runs on a cloud GPU.
+
+\paragraph{Measurement rules.} Every value is the median of 5 runs. Parameter sweeps use $N=M=50{,}000$, the summary table uses $N=M=100{,}000$.
+The run loop is the outermost loop, so a slow phase of the laptop affects all settings and not just one.
+All numbers and plots are generated from \code{logs/} by \code{scripts/analyze.py}.
+
+\paragraph{Correctness.} \code{scripts/test.sh} compares every CPU version with the public results and with a version that stores the full table, for ten awkward shapes (e.g.\ $1\times1$, $1\times500$, $129\times127$) and all eight parameter sets, with several thread, rank, tile and block sizes: \TestsPassed{} checks passed, \TestsFailed{} failed (\code{logs/cpu\_tests.log}).
+
+\section{Part A: sequential baseline and OpenMP}
+\subsection{Design}
+\textbf{Sequential.} Two row buffers, \code{prev} and \code{cur}, are swapped after each row. Cells are visited in row-major order, so replacing the best cell only when the new value is strictly greater keeps the first one. The baseline reaches \SeqGcups{} GCUPS, i.e.\ $t_c=\TcNs$\,ns per cell. The loop cannot use SIMD, because each cell needs its left neighbour.
+
+\textbf{Anti-diagonal.} Cells with equal $d=i+j$ are independent. For diagonal $d$ the row index runs from $\max(1,d-M)$ to $\min(N,d-1)$. Three arrays indexed by the \emph{row} hold the last three diagonals: up is \code{d1[i-1]}, left is \code{d1[i]}, diagonal is \code{d2[i-1]}. The threads are created once; the \code{omp for} inside the loop over $d$ ends with a barrier. Each thread has a private best cell and the private results are merged once at the end. Diagonals are not visited in row-major order, so the merge compares score, then $i$, then $j$.
+
+\textbf{Tiled.} The table is cut into $T\times T$ tiles and the wavefront runs over tiles. One thread computes a tile with the ordinary row loop (\code{compute\_block}). Two shared arrays hold the borders: \code{row[]} (last row computed in each column) and \code{col[]} (last column computed in each row). The corner value needs its own storage, because both neighbours have already overwritten it; tiles $(t_i,t_j)$ and $(t_i{+}1,t_j{+}1)$ share the slot $t_j-t_i$. Tiles of one diagonal are handed out with \code{schedule(dynamic,1)}, because the cores are not equally fast.
+
+\subsection{Results}
+\begin{figure}[H]\centering
+\includegraphics[height=5.6cm]{openmp_speedup}\hfill\includegraphics[height=4.9cm]{openmp_tilesize}
+\caption{Left: OpenMP speedup against the sequential baseline ($N=M=50{,}000$). Right: throughput against tile size with 14 threads.}\label{fig:omp}
+\end{figure}
+
+\textbf{The CPU ceiling.} To separate the limits of the algorithm from the limits of the laptop, $k$ independent copies of the sequential program were started at the same time (\code{logs/cpu\_ceiling.log}). They share nothing and never wait for each other, yet 8 copies deliver only $\CeilEight\times$ and 14 copies only $\CeilFourteen\times$ the throughput of one. A single busy core runs at its highest turbo clock; with many busy cores the power limit lowers the clock, and the slower E-cores come into use. This curve, not the diagonal, is the realistic target.
+
+\textbf{Why tiled is faster} ($\TiledSpeedupFourteen\times$ against $\DiagSpeedupFourteen\times$ with 14 threads):
+\begin{itemize}\itemsep1pt
+\item \emph{Synchronization.} The anti-diagonal version needs $N+M-1=\DiagBarriers$ barriers, the tiled version with $T=512$ only \TiledBarriers. With 20 threads every hardware thread is occupied; when the system interrupts one of them, all others wait at the next barrier. The anti-diagonal version then drops to $\DiagSpeedupTwenty\times$, the tiled one only to $\TiledSpeedupTwenty\times$.
+\item \emph{Cache.} A tile works on a 512-element piece of \code{row[]} (2\,KB), which stays in the L1 cache. The anti-diagonal version streams through three arrays of up to $4N$ bytes (600\,KB together) for each diagonal, and neighbouring threads share cache lines at the ends of their chunks. Already with one thread it reaches only $\DiagOneThread$ of the baseline speed, the tiled version \TiledOneThread.
+\item \emph{Load balance.} At the start and end of the wavefront there are fewer tiles than threads. With $98\times98$ tiles and 14 equal cores this limits the speedup to $\RampBest$, which is harmless here. The anti-diagonal version has almost perfect balance in this sense, but its short diagonals contain less work than a barrier costs.
+\end{itemize}
+\textbf{Choice of $T$.} The best size is $T=\BestTile$ (\TileGcupsBest{} GCUPS). Small tiles ($T=16$: \TileGcupsSixteen{} GCUPS) mean many barriers and a very short inner loop. Large tiles ($T=8192$: \TileGcupsHuge{} GCUPS) leave at most 7 tiles per diagonal, so that half of the threads are idle; the bound from the wavefront shape is then $\RampHuge\times$.
+
+\section{Part B: MPI}
+\subsection{Ping-pong}
+\begin{figure}[H]\centering
+\includegraphics[height=5.4cm]{pingpong}
+\caption{One-way message time between two ranks on the same node and the fitted model.}\label{fig:pp}
+\end{figure}
+The model $T(n)=\alpha+\beta n$ is fitted by least squares on the \emph{relative} error; with absolute errors the 16\,MB point alone would decide the result. One line for all sizes gives $\alpha=\AlphaAll\us$ and $\beta=\BetaAll$\,ns/byte (\BwAll{} GB/s), but it misses the points around 4--64\,KB clearly. Open MPI switches there from the \emph{eager} protocol (data are sent at once) to \emph{rendezvous} (sender and receiver first agree). Separate fits describe both parts well:
+\begin{center}\small\begin{tabular}{lccc}\toprule
+range & $\alpha$ [\textmu s] & $\beta$ [ns/byte] & bandwidth [GB/s]\\\midrule
+$n\le 2$\,KB (eager) & \Alpha & \Beta & \BwEager\\
+$n\ge 4$\,KB (rendezvous) & \AlphaRdv & \BetaRdv & \BwRdv\\\bottomrule
+\end{tabular}\end{center}
+The pipeline sends small messages, so the eager values are used below. Only one machine was available, therefore there is no measurement between nodes.
+
+\subsection{Pipelined wavefront}
+Rank $r$ owns the columns $\lfloor Mr/P\rfloor+1 \dots \lfloor M(r{+}1)/P\rfloor$ and generates only this part of $B$. For each block of $\Bh$ rows it receives the column left of its block, calls the same \code{compute\_block} as in Part A, and sends its own last column. The message has $\Bh+1$ integers: element 0 is the corner $H_{i_0-1,j_0-1}$, which the receiver could not obtain otherwise. The sender has to save this value \emph{before} the block overwrites \code{row[]}. Blocking send and receive are safe: messages flow only from left to right, so there is no cycle and no deadlock.
+
+\textbf{Global result.} The checksum uses \code{MPI\_Reduce} with \code{MPI\_SUM} on \code{uint32\_t}, since addition modulo $2^{32}$ is associative. \code{MPI\_MAXLOC} is not sufficient for the position: for equal scores it returns the lowest rank, i.e.\ the leftmost column range, but a rank further right may hold the same score in an earlier row. Two reductions solve this:
+\begin{enumerate}\itemsep1pt
+\item \code{MPI\_Allreduce} with \code{MPI\_MAX}: every rank learns the best score.
+\item Every rank that has this score offers the 64-bit index $(i-1)M+(j-1)$ of its first such cell, all others offer the largest integer; \code{MPI\_Reduce} with \code{MPI\_MIN} selects the smallest.
+\end{enumerate}
+The order of this index is exactly the row-major order, so the minimum is the required cell; $i$ and $j$ follow by division by $M$.
+
+\subsection{Performance model}
+\textbf{Derivation.} A stage is one block on one rank: compute $\Bh\cdot M/P$ cells and pass on one message of $4(\Bh+1)$ bytes,
+\[ t_{\text{stage}} = \Bh\tfrac{M}{P}t_c+\alpha+4(\Bh+1)\beta . \]
+Rank $P-1$ starts after $P-1$ stages and then needs $N/\Bh$ stages, so
+\begin{equation} T(\Bh)=\Bigl(\frac{N}{\Bh}+P-1\Bigr)\Bigl(\Bh\frac{M}{P}t_c+\alpha+4(\Bh+1)\beta\Bigr). \label{eq:T}\end{equation}
+Multiplying out and collecting the terms that depend on $\Bh$ gives
+\[ T(\Bh)=\underbrace{\frac{NM}{P}t_c+4N\beta+(P-1)(\alpha+4\beta)}_{\text{constant}}+\underbrace{\frac{N(\alpha+4\beta)}{\Bh}}_{\text{many messages}}+\underbrace{(P-1)\Bh\Bigl(\frac{M}{P}t_c+4\beta\Bigr)}_{\text{filling the pipeline}} . \]
+Setting the derivative to zero yields the optimal block height
+\begin{equation} \Bh^*=\sqrt{\frac{N(\alpha+4\beta)}{(P-1)\bigl(\frac{M}{P}t_c+4\beta\bigr)}} . \label{eq:B}\end{equation}
+With the measured $\alpha=\Alpha\us$, $\beta=\Beta$\,ns/byte, $t_c=\TcNs$\,ns, $N=M=50{,}000$ and $P=8$: $\Bh^*\approx\BhStar$.
+
+\begin{figure}[H]\centering
+\begin{minipage}{0.58\linewidth}\includegraphics[width=\linewidth]{mpi_blockheight}\end{minipage}\hfill
+\begin{minipage}{0.40\linewidth}\footnotesize\setlength{\tabcolsep}{4pt}\begin{tabular}{rrrr}\toprule
+$\Bh$ & measured & model & model\\ & & seq.\ $t_c$ & busy $t_c$\\\midrule
+\rows{blockheight_table.tex}\bottomrule\end{tabular}\end{minipage}
+\caption{Predicted and measured time $T(\Bh)$ in seconds for $P=8$.}\label{fig:bh}
+\end{figure}
+
+\textbf{Comparison.} The \emph{shape} is predicted correctly: flat for small $\Bh$ and growing linearly for large $\Bh$, where filling the pipeline dominates. The fastest measured height is $\Bh=\BhMeasBest$, but $\Bh=16$ is within the noise of it (\MeasAtSixteen\,s against \BhMeasTime\,s), so the predicted optimum is confirmed. The left branch of the usual U-shape is hardly visible because $\alpha$ is tiny in shared memory: even $\Bh=1$ costs only $N\alpha\approx 9$\,ms. On a cluster with a latency of some microseconds it would be clearly visible and $\Bh^*$ would be larger.
+
+The \emph{level} is wrong if $t_c$ comes from a sequential run: \ModelSeqAtStar\,s instead of \MeasAtSixteen\,s at $\Bh=16$. Reasons:
+\begin{enumerate}\itemsep1pt
+\item \textbf{$t_c$ is not a constant.} In the independent-copies experiment, the slowest of 8 busy cores needs \TcBusyNs\,ns per cell, $\TcRatio$ times more than a core that works alone. The slowest rank matters, because all ranks get equal shares and a pipeline moves at the speed of its slowest stage. With this value the model gives \ModelBusyAtStar\,s, and at $\Bh=8192$ it predicts \ModelBusyAtBig\,s for \MeasAtBig\,s measured.
+\item \textbf{The kernel differs slightly from the baseline loop.} One rank alone takes $\TcBlockRatio$ times the time of the sequential program. Including this factor the model gives \ModelFullAtStar\,s.
+\item \textbf{Coupling.} The remaining \ModelFullErr\,\% are not in the model. It assumes that all stages take equally long. In reality a delay of one rank (interrupt, clock change, move to an E-core) also delays the ranks to its right.
+\end{enumerate}
+
+\subsection{Scaling}
+\begin{figure}[H]\centering\includegraphics[width=0.93\linewidth]{mpi_scaling}
+\caption{Strong scaling (left) and weak scaling (right, $N=50{,}000$, $M=10{,}000\,P$), $\Bh=16$.}\label{fig:scal}\end{figure}
+\begin{table}[H]\centering\small
+\begin{tabular}{rrrrrrr}\toprule
+ & \multicolumn{3}{c}{strong scaling} & \multicolumn{2}{c}{weak scaling} & CPU ceiling\\
+$P$ & time [s] & speedup & efficiency & time [s] & efficiency & efficiency\\\midrule
+\rows{scaling_table.tex}\bottomrule\end{tabular}
+\caption{MPI scaling. The last column is the efficiency of independent copies.}\end{table}
+The speedup with 14 ranks is $\MpiStrongFourteen\times$. An efficiency of about \CeilEffFourteen\,\% looks poor, but 14 independent programs reach only $\CeilFourteen\times$: the pipeline uses practically everything the processor offers. The curve is flattest from 4 to 8 ranks, where the clock drops and E-cores join, because equal column shares make all ranks wait for the slowest core. Weak scaling shows the same limit: the work per rank is constant, but the time per cell is not. Communication is not the bottleneck, as the pipeline model shows.
+
+\section{Part C: CUDA}
+\subsection{Design}
+\textbf{Naive.} One launch per anti-diagonal and one thread per cell, with the same three row-indexed diagonals as the OpenMP version, now in global memory. For $N=M=10^5$ this means $199{,}999$ launches of at most $100{,}000$ threads.
+
+\textbf{Tiled.} One launch per tile-diagonal and one block per tile. Global memory holds only the borders (\code{row}, \code{col} and corner slots, as on the CPU). Thread $r$ owns row $r$ of the tile and computes column $c=s-r$ in step $s$; three diagonals of $T+1$ integers lie in shared memory and \code{\_\_syncthreads()} separates the steps. For $T=256$ there are only 781 launches.
+
+\textbf{Optimized.} Three changes:
+\begin{enumerate}\itemsep1pt
+\item \emph{Registers instead of shared memory.} A thread walks along its row, so ``left'' is its previous result and ``diagonal'' is its previous ``up''. Only ``up'' comes from another thread. A single shared array \code{line[c]}, the newest value of column $c$, replaces the three diagonals.
+\item \emph{Coalesced borders.} The top border and the characters of $B$ are loaded into shared memory by all threads together before the loop, and the bottom border is stored back together after it. In the simple version one single thread reads one global value per step while all others wait at the barrier.
+\item \emph{Wide tiles.} A tile of $T$ rows and $W$ columns takes $T+W-1$ steps, of which each thread works in $W$. The efficiency $W/(T+W-1)$ is only 50\,\% for square tiles, but 80\,\% for $W=4T$. The price is fewer tiles per diagonal.
+\end{enumerate}
+
+\textbf{Reduction on the GPU.} Each row $i$ has an accumulator (best value, its column, sum) in global memory. At any moment only one thread works on a row, so no atomics are needed inside the wavefront; the columns of a row are visited from left to right, so a strict comparison keeps the smallest $j$. At the end, one kernel applies \code{atomicMax} and \code{atomicAdd} over the $N$ rows, and a second kernel finds the smallest row with the maximum using \code{atomicMin}. This is exactly the required tie-break, with $N$ instead of $N\cdot M$ atomic operations. Only four integers are copied to the host.
+
+\subsection{Results}
+\ifnum\HaveCuda=1
+\input{cuda_results.tex}
+\else
+\pending{The kernels compile with \code{nvcc} 12.8 and give correct results in a CPU emulation, but the measurements on a real GPU are missing. Run \code{colab/run\_cuda.ipynb}, unpack \code{cuda\_logs.tar.gz} here and run \code{scripts/analyze.py}. Then write \code{report/cuda\_results.tex} (tile study, profiler evidence, limiting factor).}
+\fi
+
+\section{Part D2: MPI + OpenMP}
+Twelve cores are divided into ranks $\times$ threads and compared with pure MPI on 12 ranks.
+
+\textbf{First version: tiles with barriers.} The MPI pipeline stays as it is, only \code{compute\_block} is replaced by the tile wavefront of Part A. The blocks must be high enough to contain several tiles per thread ($\Bh=2\cdot\text{threads}\cdot512$). This version reaches at best \HybridBarrierRel\,\% of the speed of pure MPI (\HybridBarrier\,s against \HybridPure\,s). It loses time in two places: after every tile-diagonal all threads wait for the slowest one, which is expensive on a processor with two kinds of cores, and in every block the tile wavefront has to start and to run dry again.
+
+\textbf{Improved version: a pipeline of tile rows.} A thread takes a complete tile row from a shared counter, receives its left border, computes its tiles from left to right and sends the right border. Before tile $t_j$ it waits only until the row above has finished tile $t_j$ (a counter per row, written with release and read with acquire semantics). There is no barrier and no restart between blocks. Every thread communicates, so \code{MPI\_THREAD\_MULTIPLE} is required; the tile row is the message tag. Rows are handed out in increasing order, so the lowest unfinished row can always continue and there is no deadlock. The tiles are wide and low ($64\times1024$), which keeps the inner loop long and the pipeline delay between ranks short.
+
+\begin{figure}[H]\centering
+\begin{minipage}{0.50\linewidth}\includegraphics[width=\linewidth]{hybrid}\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{lrrrrr}\toprule
+ranks x & \multicolumn{2}{c}{barriers} & \multicolumn{2}{c}{no barriers} & gain\\
+threads & time [s] & rel. & time [s] & rel. & \\\midrule
+\rows{hybrid_table.tex}\bottomrule\end{tabular}\end{minipage}
+\caption{Hybrid versions with 12 cores, $N=M=50{,}000$. ``rel.'' is the speed relative to pure MPI, ``gain'' the improvement from removing the barriers.}\label{fig:hyb}
+\end{figure}
+
+\textbf{Result.} Removing the barriers makes the hybrid \HybridGainMin--\HybridGainMax\,\% faster. The best split (\HybridPipeSplit) reaches \HybridPipeRel\,\% of pure MPI, but does not beat it. This is plausible on one node: MPI messages through shared memory cost only about $\Alpha\us$, so there is little communication to save, and the pure MPI pipeline has no shared counters. The hybrid sends far fewer messages between ranks (with 2 ranks one border instead of eleven, and one message per 64 rows instead of one per 16), which would matter between nodes with a slower network. This could not be tested here.
+
+\section{Summary and discussion of limits}
+\begin{table}[H]\centering\small
+\begin{tabular}{llrrrr}\toprule
+version & hardware & time [s] & GCUPS & speedup & peak memory [MB]\\\midrule
+\rows{summary_table.tex}\bottomrule\end{tabular}
+\caption{All versions for $N=M=100{,}000$, median of 5 runs (\code{logs/summary.log}). Speedup is relative to the sequential program. Memory is the largest process (\code{/usr/bin/time}); for MPI it is mostly the library itself.}\label{tab:sum}
+\end{table}
+\begin{itemize}\itemsep1pt
+\item \textbf{Sequential}: limited by the dependency on the left neighbour, which forces one cell after the other.
+\item \textbf{OpenMP anti-diagonal}: limited by \DiagBarriers{} barriers ($N=M=50{,}000$) and by streaming through three long arrays.
+\item \textbf{OpenMP tiled}: limited by the CPU ceiling, and by waiting for the slowest core after each tile-diagonal.
+\item \textbf{MPI}: limited by the CPU ceiling. Latency and bandwidth play almost no role within one node.
+\item \textbf{Hybrid}: limited by synchronization inside a rank; without barriers it nearly reaches pure MPI.
+\ifnum\HaveCuda=1 \input{cuda_limit.tex}\fi
+\end{itemize}
+\textbf{Limits of this study.} The CPU results come from one laptop in a virtual machine. Clock speed and the assignment of threads to P- or E-cores change between runs, and single runs differ by up to tens of percent; the medians are therefore reliable for differences of roughly 10\,\% and more, not for small ones. A machine with equal cores and a fixed clock would give higher efficiencies. No version uses SIMD explicitly; the cells of an anti-diagonal are independent, so this would be the next step on the CPU.
+
+\newpage\appendix
+\section{AI-usage statement}
+\input{ai_usage.tex}
+
+\section{Reproducing the results}
+\begin{lstlisting}[language=bash]
+docker build -t ce403-cpu docker
+docker run --rm -it --shm-size=1g -v "$PWD:/work" ce403-cpu bash
+scripts/run_all.sh        # build, test, measure, redraw all figures (CPU)
+scripts/run_cuda.sh       # the same for the GPU versions, on a GPU machine
+\end{lstlisting}
+\begin{center}\small\begin{tabular}{ll}\toprule
+result & log file\\\midrule
+Fig.~\ref{fig:omp} & \code{openmp\_threads.log}, \code{openmp\_tilesize.log}, \code{cpu\_ceiling.log}\\
+Fig.~\ref{fig:pp} & \code{pingpong.log}\\
+Fig.~\ref{fig:bh} & \code{mpi\_blockheight.log}, \code{cpu\_ceiling.log}, \code{openmp\_threads.log} ($t_c$)\\
+Fig.~\ref{fig:scal} & \code{mpi\_strong.log}, \code{mpi\_weak.log}, \code{cpu\_ceiling.log}\\
+Part C & \code{cuda\_*.log}, \code{nsys\_*.log}, \code{ncu\_*.log}\\
+Fig.~\ref{fig:hyb} & \code{hybrid.log}\\
+Table~\ref{tab:sum} & \code{summary.log}, \code{cuda\_tilesize.log}, \code{cuda\_naive.log}\\\bottomrule
+\end{tabular}\end{center}
+\end{document}

@@ -1,0 +1,9 @@
+\textbf{Tool.} Claude Code (model Claude Opus 5.6), an AI assistant that can write files and run programs.
+
+\textbf{What it was used for.} All parts. The assistant wrote the source code of all versions, the test and benchmark scripts, the analysis script, the first version of this report and a study guide that explains the code. It also ran the tests and the CPU measurements on my laptop. All timings are real runs whose raw output is in \code{logs/}. The commits made with the assistant are marked with a \code{Co-Authored-By} line.
+
+\textbf{What I did myself.} [FILL IN TRUTHFULLY, e.g.\ ran the GPU notebook, checked results, worked through the code with the study guide, changed \ldots]
+
+\textbf{Example where the tool was wrong.} The first hybrid version (Part D2) reached only 79\,\% of the speed of pure MPI (\code{logs/hybrid.log} in the commit ``Benchmark scripts, raw CPU logs \ldots''). The assistant suspected that the block height was badly chosen, because it was not a multiple of threads times tile size. An experiment with suitable block heights showed that this was not the main reason: the hybrid improved only a little and remained clearly slower. The remaining cost was the barrier after every tile-diagonal. Only the version without barriers closed most of the gap (Section~5). The mistake was noticed because the explanation was tested with a measurement before it was written down.
+
+A second example: to test the CUDA kernels without a GPU, the assistant wrote a small CPU emulator. The first run reported 758 wrong results. The kernels were correct; the emulator computed the block order inside its loop, so some blocks ran twice and others not at all. The pattern of the errors (only inputs longer than 256, i.e.\ more than one block) led to the cause.

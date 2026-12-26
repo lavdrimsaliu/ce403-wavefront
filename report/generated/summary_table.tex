@@ -1,5 +1,6 @@
-Sequential & 1 core & 9.250 & 1.08 & 1.00 & 2.8 \\
-OpenMP anti-diagonal & 14 threads & 2.712 & 3.69 & 3.41 & 3.3 \\
-OpenMP tiled, T = 512 & 14 threads & 1.875 & 5.33 & 4.93 & 2.3 \\
-MPI pipeline, $B_h$ = 16 & 14 ranks & 2.124 & 4.71 & 4.36 & 14.8 \\
-MPI + OpenMP & 2 x 7 cores & 2.879 & 3.47 & 3.21 & 14.8 \\
+Sequential & 1 core & 10.333 & 0.97 & 1.00 & 2.8 \\
+OpenMP anti-diagonal & 14 threads & 3.264 & 3.06 & 3.17 & 3.1 \\
+OpenMP tiled, T = 512 & 14 threads & 2.094 & 4.77 & 4.93 & 2.2 \\
+MPI pipeline, $B_h$ = 16 & 14 ranks & 1.967 & 5.08 & 5.25 & 14.7 \\
+MPI + OpenMP, barriers & 2 x 7 threads & 2.453 & 4.08 & 4.21 & 14.7 \\
+MPI + OpenMP, no barriers & 2 x 7 threads & 2.147 & 4.66 & 4.81 & 15.0 \\
