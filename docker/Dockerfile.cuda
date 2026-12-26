@@ -1,0 +1,10 @@
+# Only nvcc and the CUDA runtime headers: enough to COMPILE the kernels on a
+# machine without an NVIDIA GPU. Measurements are done on a cloud GPU.
+FROM ubuntu:24.04
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential curl ca-certificates \
+ && curl -fsSLo /tmp/key.deb https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb \
+ && dpkg -i /tmp/key.deb \
+ && apt-get update && apt-get install -y --no-install-recommends cuda-nvcc-12-8 cuda-cudart-dev-12-8 \
+ && rm -rf /var/lib/apt/lists/* /tmp/key.deb
+ENV PATH=/usr/local/cuda-12.8/bin:$PATH
+WORKDIR /work
