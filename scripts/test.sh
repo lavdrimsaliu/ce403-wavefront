@@ -29,6 +29,7 @@ all_versions() {  # all_versions <N> <M> <ID> <expected>
             check "$want" "mpi    $s P=$P Bh=$Bh" mpirun -np $P bin/sw_mpi $N $M $ID $Bh
         done
         check "$want" "hybrid $s P=$P Bh=100 T=16" env OMP_NUM_THREADS=3 mpirun -np $P bin/sw_hybrid $N $M $ID 100 16
+        check "$want" "pipe   $s P=$P 30x70" env OMP_NUM_THREADS=3 mpirun -np $P bin/sw_hybrid_pipe $N $M $ID 30 70
     done
 }
 random_case() { all_versions $1 $2 $3 "$(bin/sw_full $1 $2 $3 | strip_time)"; }

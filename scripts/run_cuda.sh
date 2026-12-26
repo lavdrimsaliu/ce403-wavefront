@@ -45,7 +45,7 @@ for run in $(seq $RUNS); do
 done; finish
 
 start_log cuda_naive
-for run in $(seq $RUNS); do for n in 12500 25000 50000 $F; do
+for run in $(seq $RUNS); do for n in $((F/8)) $((F/4)) $((F/2)) $F; do
     rec "version=cuda_naive N=$n M=$n id=$ID run=$run" bin/sw_cuda_naive $n $n $ID
 done; done; finish
 

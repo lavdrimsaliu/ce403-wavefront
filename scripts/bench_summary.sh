@@ -12,5 +12,6 @@ for run in $(seq $RUNS); do
     one "version=omp_diag cores=14 $X" env OMP_NUM_THREADS=14 $TIME bin/sw_omp_diag $F $F $ID
     one "version=omp_tiled cores=14 T=512 $X" env OMP_NUM_THREADS=14 $TIME bin/sw_omp_tiled $F $F $ID 512
     one "version=mpi cores=14 P=14 Bh=16 $X" $MPIRUN -np 14 $TIME bin/sw_mpi $F $F $ID 16
-    one "version=hybrid cores=14 P=2 threads=7 Bh=4096 T=256 $X" env OMP_NUM_THREADS=7 $MPIRUN -np 2 $TIME bin/sw_hybrid $F $F $ID 4096 256
+    one "version=hybrid cores=14 P=2 threads=7 Bh=7168 T=512 $X" env OMP_NUM_THREADS=7 $MPIRUN -np 2 $TIME bin/sw_hybrid $F $F $ID 7168 512
+    one "version=hybrid_pipe cores=14 P=2 threads=7 T=64 W=1024 $X" env OMP_NUM_THREADS=7 $MPIRUN -np 2 $TIME bin/sw_hybrid_pipe $F $F $ID 64 1024
 done; finish

@@ -19,7 +19,7 @@ def load(name):
     path = f"logs/{name}.log"
     if not os.path.exists(path): return []
     rows = []
-    for line in open(path):
+    for line in open(path, encoding="utf-8"):
         if line.startswith("#") or "time=" not in line: continue
         r = dict(re.findall(r"(\w+)=(\S+)", line))
         r["time"] = float(r["time"])
@@ -96,6 +96,16 @@ bt = min(tile, key=tile.get); macro("BestTile", bt, "{}")
 macro("TileGcupsBest", sweep_cells / tile[bt] / 1e9); macro("TileGcupsSixteen", sweep_cells / tile[16] / 1e9)
 macro("TileGcupsHuge", sweep_cells / tile[8192] / 1e9)
 
+# best possible speedup of a barrier wavefront on 14 equal cores: a tile-diagonal
+# with n tiles needs ceil(n / 14) steps
+def ramp_bound(T, cores=14):
+    k = -(-S_SWEEP // T)
+    steps = 2 * sum(-(-n // cores) for n in range(1, k)) + -(-k // cores)
+    return k * k / steps
+S_SWEEP = int(round(sweep_cells ** 0.5))
+macro("RampBest", ramp_bound(512), "{:.1f}"); macro("RampHuge", ramp_bound(8192), "{:.1f}")
+macros["DiagBarriers"] = f"{2 * S_SWEEP - 1:,}"; macros["TiledBarriers"] = str(2 * -(-S_SWEEP // 512) - 1)
+
 # ================================================================ Part B
 pp = medians(load("pingpong"), "n")
 n = np.array(list(pp), float); t = np.array(list(pp.values()))
@@ -165,28 +175,40 @@ with open(f"{OUT}/scaling_table.tex", "w") as f:
     for p in Ps:
         s = seq_t / strong[p]
         f.write(f"{p} & {strong[p]:.3f} & {s:.2f} & {100*s/p:.0f}\\% & {weak[p]:.3f} & {100*weak[1]/weak[p]:.0f}\\% & {100*ceiling[p]/p:.0f}\\% \\\\\n")
+# compute_block with narrow blocks is a little slower than the baseline loop
+tcF = tcP * strong[1] / seq_t
+macro("TcBlockRatio", strong[1] / seq_t); macro("ModelFullAtStar", float(model(16.0, P, tcF)), "{:.3f}")
+macro("ModelFullErr", 100 * (1 - float(model(16.0, P, tcF)) / bh[16]), "{:.0f}")
 macro("MpiStrongFourteen", seq_t / strong[14]); macro("MpiStrongEight", seq_t / strong[8])
 macro("MpiWeakFourteen", 100 * weak[1] / weak[14], "{:.0f}"); macro("CeilEffFourteen", 100 * ceiling[14] / 14, "{:.0f}")
 
 # ================================================================ Part D2
-hy = medians(load("hybrid"), "version", "P", "threads", "Bh")
-if hy:
-    pure = next(v for k, v in hy.items() if k[0] == "mpi")
-    combos = [("12 x 1\n(pure MPI)", pure)]
-    with open(f"{OUT}/hybrid_table.tex", "w") as f:
-        f.write(f"12 & 1 & 16 & {pure:.3f} & {sweep_cells/pure/1e9:.2f} & 1.00 \\\\\n")
-        for p, th in ((6, 2), (4, 3), (3, 4), (2, 6), (1, 12)):
-            opts = {k[3]: v for k, v in hy.items() if k[0] == "hybrid" and k[1] == p and k[2] == th}
-            b = min(opts, key=opts.get)
-            combos.append((f"{p} x {th}", opts[b]))
-            f.write(f"{p} & {th} & {b} & {opts[b]:.3f} & {sweep_cells/opts[b]/1e9:.2f} & {pure/opts[b]:.2f} \\\\\n")
-            macro("Hybrid" + {6: "Six", 4: "Four", 3: "Three", 2: "Two", 1: "One"}[p], pure / opts[b])
-    fig, ax = plt.subplots(figsize=(4.8, 2.6))
-    vals = [sweep_cells / v / 1e9 for _, v in combos]
-    ax.bar([c for c, _ in combos], vals, color=[ORANGE] + [BLUE] * 5, width=0.5)
-    for i, v in enumerate(vals): ax.text(i, v, f"{v:.2f}", ha="center", va="bottom", fontsize=8)
-    ax.set_ylabel("GCUPS (12 cores)"); ax.set_xlabel("ranks x threads per rank"); ax.grid(axis="x", visible=False)
-    save(fig, "hybrid")
+hy = medians(load("hybrid"), "version", "P", "threads")
+pure = hy[("mpi", 12, 1)]
+splits = [(1, 12), (2, 6), (3, 4), (4, 3), (6, 2)]
+with open(f"{OUT}/hybrid_table.tex", "w") as f:
+    f.write(f"12 x 1 (pure MPI) & {pure:.3f} & 1.00 & -- & -- & -- \\\\\n")
+    for p, th in splits:
+        x, y = hy[("hybrid", p, th)], hy[("hybrid_pipe", p, th)]
+        f.write(f"{p} x {th} & {x:.3f} & {pure/x:.2f} & {y:.3f} & {pure/y:.2f} & {100*(x/y-1):.0f}\\% \\\\\n")
+bs = min(splits, key=lambda s: hy[("hybrid", *s)])
+ps = min(splits, key=lambda s: hy[("hybrid_pipe", *s)])
+macro("HybridBarrier", hy[("hybrid", *bs)], "{:.3f}"); macro("HybridPipe", hy[("hybrid_pipe", *ps)], "{:.3f}")
+macro("HybridPure", pure, "{:.3f}"); macros["HybridPipeSplit"] = f"{ps[0]} x {ps[1]}"
+gains = [100 * (hy[("hybrid", *s)] / hy[("hybrid_pipe", *s)] - 1) for s in splits]
+macro("HybridGainMin", min(gains), "{:.0f}"); macro("HybridGainMax", max(gains), "{:.0f}")
+macro("HybridPipeRel", 100 * pure / hy[("hybrid_pipe", *ps)], "{:.0f}")
+macro("HybridBarrierRel", 100 * pure / hy[("hybrid", *bs)], "{:.0f}")
+fig, ax = plt.subplots(figsize=(5.2, 2.7))
+x = np.arange(len(splits))
+def gcups(v): return sweep_cells / v / 1e9
+ax.bar(x - 0.19, [gcups(hy[("hybrid", *s)]) for s in splits], 0.34, color=ORANGE, label="barrier per tile-diagonal")
+ax.bar(x + 0.19, [gcups(hy[("hybrid_pipe", *s)]) for s in splits], 0.34, color=BLUE, label="no barrier (tile-row pipeline)")
+ax.axhline(gcups(pure), color=GRAY, lw=1.3, ls=(0, (6, 4)), label=f"pure MPI, 12 ranks: {gcups(pure):.2f}")
+ax.set_xticks(x); ax.set_xticklabels([f"{p} x {t}" for p, t in splits]); ax.grid(axis="x", visible=False)
+ax.set_ylim(0, gcups(pure) * 1.45); ax.set_ylabel("GCUPS (12 cores)"); ax.set_xlabel("ranks x threads per rank")
+ax.legend(fontsize=8, loc="upper left")
+save(fig, "hybrid")
 
 # ================================================================ Part C
 cuda = load("cuda_tilesize"); naive = load("cuda_naive")
@@ -222,14 +244,17 @@ if summ:
     size = cells(summ[0]); med = medians(summ, "version"); base = med["seq"]
     mem = {v: max(int(r["peak_kB"]) for r in summ if r["version"] == v) for v in med}
     names = {"seq": ("Sequential", "1 core"), "omp_diag": ("OpenMP anti-diagonal", "14 threads"), "omp_tiled": ("OpenMP tiled, T = 512", "14 threads"),
-             "mpi": ("MPI pipeline, $B_h$ = 16", "14 ranks"), "hybrid": ("MPI + OpenMP", "2 x 7 cores")}
+             "mpi": ("MPI pipeline, $B_h$ = 16", "14 ranks"), "hybrid": ("MPI + OpenMP, barriers", "2 x 7 threads"),
+             "hybrid_pipe": ("MPI + OpenMP, no barriers", "2 x 7 threads")}
     with open(f"{OUT}/summary_table.tex", "w") as f:
         for v, (name, hw) in names.items():
             f.write(f"{name} & {hw} & {med[v]:.3f} & {size/med[v]/1e9:.2f} & {base/med[v]:.2f} & {mem[v]/1024:.1f} \\\\\n")
-            macro("Sum" + {"seq": "Seq", "omp_diag": "Diag", "omp_tiled": "Tiled", "mpi": "Mpi", "hybrid": "Hybrid"}[v], base / med[v])
+            macro("Sum" + {"seq": "Seq", "omp_diag": "Diag", "omp_tiled": "Tiled", "mpi": "Mpi", "hybrid": "Hybrid", "hybrid_pipe": "HybridPipe"}[v], base / med[v])
         for name, hw, v in gpu_rows:
             f.write(f"{name} & {hw} & {v:.3f} & {size/v/1e9:.2f} & {base/v:.2f} & -- \\\\\n")
     r = summ[0]
+    m = re.search(r"passed: (\d+)  failed: (\d+)", open("logs/cpu_tests.log").read())
+    macros["TestsPassed"], macros["TestsFailed"] = m.groups()
     macros["ResultLine"] = f"best={r['best']} i={r['i']} j={r['j']} checksum={r['checksum']}"
     assert len({(x["best"], x["i"], x["j"], x["checksum"]) for x in summ + pick(cuda, N=r["N"])}) == 1, "versions disagree!"
 
