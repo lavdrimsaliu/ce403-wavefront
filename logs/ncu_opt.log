@@ -1,0 +1,109 @@
+==PROF== Connected to process 4628 (/content/ce403/bin/sw_cuda_opt)
+==PROF== Profiling "wide_kernel": 0%....50%....100% - 14 passes
+best=38 i=50175 j=23837 checksum=538482052 time=4.894009
+==PROF== Disconnected from process 4628
+[4628] sw_cuda_opt@127.0.0.1
+  wide_kernel(const char *, const char *, int, int, int, int, int, int, int *, int *, int *, Params, int *, int *, unsigned int *) (98, 1, 1)x(128, 1, 1), Context 1, Stream 7, Device 0, CC 7.5
+    Section: GPU Speed Of Light Throughput
+    ----------------------- ----------- ------------
+    Metric Name             Metric Unit Metric Value
+    ----------------------- ----------- ------------
+    DRAM Frequency                  Ghz         4.99
+    SM Frequency                    Mhz       584.89
+    Elapsed Cycles                cycle      111,371
+    Memory Throughput                 %        29.30
+    DRAM Throughput                   %         0.92
+    Duration                         us       190.40
+    L1/TEX Cache Throughput           %        37.76
+    L2 Cache Throughput               %         0.55
+    SM Active Cycles              cycle   105,626.98
+    Compute (SM) Throughput           %        34.68
+    ----------------------- ----------- ------------
+
+    OPT   This kernel grid is too small to fill the available resources on this device, resulting in only 0.3 full      
+          waves across all SMs. Look at Launch Statistics for more details.                                             
+
+    Section: Compute Workload Analysis
+    -------------------- ----------- ------------
+    Metric Name          Metric Unit Metric Value
+    -------------------- ----------- ------------
+    Executed Ipc Active   inst/cycle         1.46
+    Executed Ipc Elapsed  inst/cycle         1.39
+    Issue Slots Busy               %        34.68
+    Issued Ipc Active     inst/cycle         1.46
+    SM Busy                        %        34.68
+    -------------------- ----------- ------------
+
+    INF   ALU is the highest-utilized pipeline (34.1%) based on elapsed cycles in the workload, taking into account the 
+          rates of its different instructions. It executes integer and logic operations. It is well-utilized, but       
+          should not be a bottleneck.                                                                                   
+
+    Section: Memory Workload Analysis
+    -------------------------------------- ----------- ------------
+    Metric Name                            Metric Unit Metric Value
+    -------------------------------------- ----------- ------------
+    Local Memory Spilling Requests                                0
+    Local Memory Spilling Request Overhead           %      no data
+    Memory Throughput                          Gbyte/s         2.93
+    Mem Busy                                         %        18.88
+    Max Bandwidth                                    %        29.30
+    L1/TEX Hit Rate                                  %        46.70
+    L2 Hit Rate                                      %        55.24
+    Mem Pipes Busy                                   %        29.30
+    -------------------------------------- ----------- ------------
+
+    Section: Scheduler Statistics
+    ---------------------------- ----------- ------------
+    Metric Name                  Metric Unit Metric Value
+    ---------------------------- ----------- ------------
+    One or More Eligible                   %        36.56
+    Issued Warp Per Scheduler                        0.37
+    No Eligible                            %        63.44
+    Active Warps Per Scheduler          warp         2.44
+    Eligible Warps Per Scheduler        warp         0.45
+    ---------------------------- ----------- ------------
+
+    OPT   Est. Local Speedup: 63.44%                                                                                    
+          Every scheduler is capable of issuing one instruction per cycle, but for this workload each scheduler only    
+          issues an instruction every 2.7 cycles. This might leave hardware resources underutilized and may lead to     
+          less optimal performance. Out of the maximum of 8 warps per scheduler, this workload allocates an average of  
+          2.44 active warps per scheduler, but only an average of 0.45 warps were eligible per cycle. Eligible warps    
+          are the subset of active warps that are ready to issue their next instruction. Every cycle with no eligible   
+          warp results in no instruction being issued and the issue slot remains unused. To increase the number of      
+          eligible warps, reduce the time the active warps are stalled by inspecting the top stall reasons on the Warp  
+          State Statistics and Source Counters sections.                                                                
+
+    Section: Warp State Statistics
+    ---------------------------------------- ----------- ------------
+    Metric Name                              Metric Unit Metric Value
+    ---------------------------------------- ----------- ------------
+    Warp Cycles Per Issued Instruction             cycle         6.67
+    Warp Cycles Per Executed Instruction           cycle         6.67
+    Avg. Active Threads Per Warp                                30.78
+    Avg. Not Predicated Off Threads Per Warp                    29.69
+    ---------------------------------------- ----------- ------------
+
+    WRN   The optional metric smsp__pcsamp_sample_count could not be found. Collecting it as an additional metric could 
+          enable the rule to provide more guidance.                                                                     
+
+    Section: Occupancy
+    ------------------------------- ----------- ------------
+    Metric Name                     Metric Unit Metric Value
+    ------------------------------- ----------- ------------
+    Block Limit SM                        block           16
+    Block Limit Registers                 block           16
+    Block Limit Shared Mem                block           12
+    Block Limit Warps                     block            8
+    Theoretical Active Warps per SM        warp           32
+    Theoretical Occupancy                     %          100
+    Achieved Occupancy                        %        30.41
+    Achieved Active Warps Per SM           warp         9.73
+    ------------------------------- ----------- ------------
+
+    OPT   Est. Speedup: 63.44%                                                                                          
+          The difference between calculated theoretical (100.0%) and measured achieved occupancy (30.4%) can be the     
+          result of warp scheduling overheads or workload imbalances during the kernel execution. Load imbalances can   
+          occur between warps within a block as well as across blocks of the same kernel. See the CUDA Best Practices   
+          Guide (https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#occupancy) for more details on     
+          optimizing occupancy.                                                                                         
+

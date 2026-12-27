@@ -4,3 +4,6 @@ OpenMP tiled, T = 512 & 14 threads & 2.094 & 4.77 & 4.93 & 2.2 \\
 MPI pipeline, $B_h$ = 16 & 14 ranks & 1.967 & 5.08 & 5.25 & 14.7 \\
 MPI + OpenMP, barriers & 2 x 7 threads & 2.453 & 4.08 & 4.21 & 14.7 \\
 MPI + OpenMP, no barriers & 2 x 7 threads & 2.147 & 4.66 & 4.81 & 15.0 \\
+CUDA naive & 1 GPU & 0.659 & 15.17 & 15.67 & -- \\
+CUDA tiled, T = 256 & 1 GPU & 0.182 & 54.81 & 56.63 & -- \\
+CUDA optimized, 128 x 512 & 1 GPU & 0.084 & 118.59 & 122.53 & -- \\

@@ -1,0 +1,10 @@
+best_tiled_T=256 best_opt_TW=128 512
+naive:
+gpu_memory_used_MB=110.9
+best=38 i=50175 j=23837 checksum=538482052 time=0.818645
+tiled:
+gpu_memory_used_MB=110.9
+best=38 i=50175 j=23837 checksum=538482052 time=0.186175
+opt:
+gpu_memory_used_MB=110.9
+best=38 i=50175 j=23837 checksum=538482052 time=0.085514

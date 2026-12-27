@@ -1,0 +1,30 @@
+All three versions pass the tests on the T4: \CudaTestsPassed{} checks passed, \CudaTestsFailed{} failed (\code{logs/cuda\_tests.log}), including the public results and awkward sizes. Times come from CUDA events and include the final reduction.
+
+\begin{figure}[H]\centering\includegraphics[width=0.93\linewidth]{cuda}
+\caption{CUDA throughput for $N=M=100{,}000$ on a Tesla T4. Left: best configuration of each version. Right: effect of the tile size.}\label{fig:cuda}\end{figure}
+
+\begin{table}[H]\centering\footnotesize
+\begin{minipage}{0.47\linewidth}\centering\setlength{\tabcolsep}{4pt}\begin{tabular}{rrrrr}\toprule
+$N=M$ & launches & time [s] & \textmu s/launch & GCUPS\\\midrule
+\rows{naive_table.tex}\bottomrule\end{tabular}\end{minipage}\hfill
+\begin{minipage}{0.51\linewidth}\centering\setlength{\tabcolsep}{4pt}\begin{tabular}{rrrrrrr}\toprule
+$T\backslash W$ & 64 & 128 & 256 & 512 & 1024 & 2048\\\midrule
+\rows{cuda_table.tex}\bottomrule\end{tabular}\end{minipage}
+\caption{Left: the naive kernel; the time per launch hardly depends on the length of the diagonals. Right: GCUPS of the optimized kernel for tiles of $T$ rows and $W$ columns.}\label{tab:cuda}\end{table}
+
+\textbf{Naive: limited by launches.} The version needs \NaiveTime\,s for \NaiveLaunches{} launches, i.e.\ \NaivePerLaunch\us{} per launch. With diagonals that are eight times shorter it is still \NaivePerLaunchSmall\us. The GPU therefore spends most of the time starting kernels and not computing cells, and the throughput grows almost linearly with $N$ only because each launch carries more cells.
+
+\textbf{Tiled: \CudaTiledGcups{} GCUPS with $T=\CudaTiledT$.} Only \CudaTiledLaunches{} launches remain. Small tiles again need many launches; for $T=1024$ a diagonal has at most 98 tiles and a block fills a whole multiprocessor. Between $T=128$ and $T=512$ the result changes by only a few percent.
+
+\textbf{Optimized: \CudaOptGcups{} GCUPS with $T=\CudaOptT$, $W=\CudaOptW$}, \CudaTotalGain{} times the naive version. With the same square tiles as the tiled version, registers and coalesced borders alone bring a factor of \CudaRegGain{} (\CudaOptSquare{} GCUPS). Wide tiles add a factor of \CudaWideGain{}: the share of useful steps rises from 50\,\% to \CudaOptEff\,\%. Tiles that are too wide lose again (Table~\ref{tab:cuda}), because fewer tiles are available at the same time.
+
+\textbf{What limits the fastest kernel?} Nsight Compute profiled one launch of each kernel with \NcuOptGrid{} tiles (\code{logs/ncu\_*.log}):
+\begin{center}\small\begin{tabular}{lrr}\toprule
+metric & tiled & optimized\\\midrule
+DRAM throughput, \% of maximum & \NcuTiledDram & \NcuOptDram\\
+multiprocessor busy (issue slots) [\%] & \NcuTiledBusy & \NcuOptBusy\\
+achieved occupancy [\%] & \NcuTiledOcc & \NcuOptOcc\\
+cycles without an eligible warp [\%] & \NcuTiledNoElig & \NcuOptNoElig\\
+waves of blocks that fit the GPU & \NcuTiledWaves & \NcuOptWaves\\\bottomrule
+\end{tabular}\end{center}
+\emph{Memory bandwidth} is not the limit: DRAM is used below 1\,\%, since only borders are stored there. In the tiled kernel the largest single stall is waiting at \code{\_\_syncthreads()} (\NcuTiledBarrier\,\% of the time between two instructions), which fits the design in which all threads wait for the one that reads a border value. The optimized kernel is limited by \textbf{occupancy, i.e.\ too little parallel work}: the T4 could hold 8 blocks of 128 threads on each of its 40 multiprocessors, 320 in total, but the profiled launch has \NcuOptGrid{} tiles, and even the longest tile-diagonal has only \CudaOptMaxTiles. In \NcuOptNoElig\,\% of the cycles no warp is ready to issue an instruction, because too few warps are present to hide the latency of shared memory and barriers. Longer sequences would therefore increase the throughput further. Nsight Systems did not run in the Colab image, so the launch overhead is derived from the time per launch in Table~\ref{tab:cuda}.

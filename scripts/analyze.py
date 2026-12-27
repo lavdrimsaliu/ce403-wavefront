@@ -236,8 +236,35 @@ if cuda:
     save(fig, "cuda")
     macro("NaiveTime", nv[nmax]); macro("NaiveGcups", vals[0], "{:.1f}"); macro("CudaTiledGcups", vals[1], "{:.1f}"); macro("CudaOptGcups", vals[2], "{:.1f}")
     macro("CudaTiledT", bt, "{}"); macro("CudaOptT", bo[0], "{}"); macro("CudaOptW", bo[1], "{}")
-    with open(f"{OUT}/cuda_table.tex", "w") as f:
-        for (T, W), v in sorted(op.items()): f.write(f"{T} & {W} & {v:.3f} & {size/v/1e9:.1f} & {100*W/(T+W-1):.0f}\\% \\\\\n")
+    Ws = [64, 128, 256, 512, 1024, 2048]
+    with open(f"{OUT}/cuda_table.tex", "w") as f:           # GCUPS for every T x W
+        for T in (64, 128, 256, 512):
+            row = [f"{size / op[(T, W)] / 1e9:.1f}" if (T, W) in op else "--" for W in Ws]
+            f.write(f"{T} & " + " & ".join(row) + r" \\" + "\n")
+    macro("CudaOptSquare", size / op[(bt, bt)] / 1e9, "{:.1f}"); macro("CudaRegGain", tl[bt] / op[(bt, bt)])
+    best_sq = min(v for k, v in op.items() if k[0] == k[1])
+    macro("CudaWideGain", best_sq / op[bo]); macro("CudaTotalGain", nv[nmax] / op[bo], "{:.1f}")
+    macro("CudaTiledTime", tl[bt], "{:.3f}"); macro("CudaOptTime", op[bo], "{:.3f}")
+    macro("CudaOptEff", 100 * bo[1] / (sum(bo) - 1), "{:.0f}")
+    n1 = int(round(size ** 0.5)); NT, MT = -(-n1 // bo[0]), -(-n1 // bo[1])
+    macros["CudaOptMaxTiles"] = str(min(NT, MT)); macros["CudaOptLaunches"] = str(NT + MT - 1)
+    macros["CudaTiledLaunches"] = str(2 * -(-n1 // bt) - 1)
+    macros["NaiveLaunches"] = f"{2 * n1 - 1:,}"
+    with open(f"{OUT}/naive_table.tex", "w") as f:          # time per launch hardly depends on the length
+        for m, v in sorted(nv.items()):
+            f.write(f"{m:,} & {2*m-1:,} & {v:.3f} & {v/(2*m-1)*1e6:.2f} & {m*m/v/1e9:.1f} \\\\\n")
+    macro("NaivePerLaunch", nv[nmax] / (2 * nmax - 1) * 1e6, "{:.1f}")
+    macro("NaivePerLaunchSmall", nv[min(nv)] / (2 * min(nv) - 1) * 1e6, "{:.1f}")
+    for v, name in (("tiled", "NcuTiled"), ("opt", "NcuOpt")):
+        log = open(f"logs/ncu_{v}.log", encoding="utf-8").read()
+        def metric(label): return re.search(re.escape(label) + r"\s+(?:%|warp|cycle|Gbyte/s|inst/cycle)?\s+([\d.,]+)\s*\n", log).group(1)
+        macros[name + "Occ"] = metric("Achieved Occupancy"); macros[name + "NoElig"] = metric("No Eligible")
+        macros[name + "Dram"] = metric("DRAM Throughput"); macros[name + "Busy"] = metric("SM Busy")
+        macros[name + "Waves"] = re.search(r"only ([\d.]+) full", log).group(1)
+        macros[name + "Grid"] = re.search(r"\((\d+), 1, 1\)x", log).group(1)
+    macros["NcuTiledBarrier"] = re.search(r"about ([\d.]+)% of the total average", log_tiled := open("logs/ncu_tiled.log", encoding="utf-8").read()).group(1)
+    m = re.search(r"passed: (\d+)  failed: (\d+)", open("logs/cuda_tests.log").read())
+    macros["CudaTestsPassed"], macros["CudaTestsFailed"] = m.groups()
 
 # ================================================================ summary table
 summ = load("summary")
@@ -252,6 +279,7 @@ if summ:
             f.write(f"{name} & {hw} & {med[v]:.3f} & {size/med[v]/1e9:.2f} & {base/med[v]:.2f} & {mem[v]/1024:.1f} \\\\\n")
             macro("Sum" + {"seq": "Seq", "omp_diag": "Diag", "omp_tiled": "Tiled", "mpi": "Mpi", "hybrid": "Hybrid", "hybrid_pipe": "HybridPipe"}[v], base / med[v])
         for name, hw, v in gpu_rows:
+            macro("Sum" + {"n": "Naive", "t": "CudaTiled", "o": "CudaOpt"}[name[5]], base / v, "{:.0f}")
             f.write(f"{name} & {hw} & {v:.3f} & {size/v/1e9:.2f} & {base/v:.2f} & -- \\\\\n")
     r = summ[0]
     m = re.search(r"passed: (\d+)  failed: (\d+)", open("logs/cpu_tests.log").read())

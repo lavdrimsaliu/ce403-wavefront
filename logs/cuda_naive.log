@@ -1,0 +1,21 @@
+# cuda_naive  2026-12-26T22:44:51Z  6.6.159+
+version=cuda_naive N=12500 M=12500 id=1006646 run=1 best=29 i=4163 j=8022 checksum=142653156 time=0.103721
+version=cuda_naive N=25000 M=25000 id=1006646 run=1 best=30 i=3159 j=19785 checksum=570480042 time=0.179038
+version=cuda_naive N=50000 M=50000 id=1006646 run=1 best=35 i=249 j=45721 checksum=2281660851 time=0.284789
+version=cuda_naive N=100000 M=100000 id=1006646 run=1 best=38 i=50175 j=23837 checksum=538482052 time=0.659404
+version=cuda_naive N=12500 M=12500 id=1006646 run=2 best=29 i=4163 j=8022 checksum=142653156 time=0.072503
+version=cuda_naive N=25000 M=25000 id=1006646 run=2 best=30 i=3159 j=19785 checksum=570480042 time=0.150174
+version=cuda_naive N=50000 M=50000 id=1006646 run=2 best=35 i=249 j=45721 checksum=2281660851 time=0.283745
+version=cuda_naive N=100000 M=100000 id=1006646 run=2 best=38 i=50175 j=23837 checksum=538482052 time=0.658675
+version=cuda_naive N=12500 M=12500 id=1006646 run=3 best=29 i=4163 j=8022 checksum=142653156 time=0.071041
+version=cuda_naive N=25000 M=25000 id=1006646 run=3 best=30 i=3159 j=19785 checksum=570480042 time=0.155113
+version=cuda_naive N=50000 M=50000 id=1006646 run=3 best=35 i=249 j=45721 checksum=2281660851 time=0.287765
+version=cuda_naive N=100000 M=100000 id=1006646 run=3 best=38 i=50175 j=23837 checksum=538482052 time=0.652791
+version=cuda_naive N=12500 M=12500 id=1006646 run=4 best=29 i=4163 j=8022 checksum=142653156 time=0.074197
+version=cuda_naive N=25000 M=25000 id=1006646 run=4 best=30 i=3159 j=19785 checksum=570480042 time=0.152902
+version=cuda_naive N=50000 M=50000 id=1006646 run=4 best=35 i=249 j=45721 checksum=2281660851 time=0.283824
+version=cuda_naive N=100000 M=100000 id=1006646 run=4 best=38 i=50175 j=23837 checksum=538482052 time=0.669103
+version=cuda_naive N=12500 M=12500 id=1006646 run=5 best=29 i=4163 j=8022 checksum=142653156 time=0.071102
+version=cuda_naive N=25000 M=25000 id=1006646 run=5 best=30 i=3159 j=19785 checksum=570480042 time=0.143114
+version=cuda_naive N=50000 M=50000 id=1006646 run=5 best=35 i=249 j=45721 checksum=2281660851 time=0.289749
+version=cuda_naive N=100000 M=100000 id=1006646 run=5 best=38 i=50175 j=23837 checksum=538482052 time=0.667378

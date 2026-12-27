@@ -36,7 +36,7 @@ match $2$, mismatch $-3$, gap $-5$. For $N=M=100{,}000$ all versions print\\
 CPU: Intel Core i7-13700H, a laptop processor with 14 physical cores of two kinds (6 fast P-cores with two hardware threads each and 8 slower E-cores, 20 hardware threads), 24\,MB L3.
 The programs run in an Ubuntu 24.04 container under WSL2 with 8\,GB of memory. The virtual machine reports 10 cores with 2 threads, so P- and E-cores cannot be told apart and threads cannot be pinned to one kind.
 GCC 13.3 with \code{-O3 -march=native -fopenmp}, Open MPI 4.1.6 (shared memory, one node).
-There is no NVIDIA GPU in this machine; Part C runs on a cloud GPU.
+There is no NVIDIA GPU in this machine. Part C runs on Google Colab with a \textbf{Tesla T4} (40 streaming multiprocessors, 16\,GB, driver 580.82, CUDA 13.0, \code{nvcc -O3}).
 
 \paragraph{Measurement rules.} Every value is the median of 5 runs. Parameter sweeps use $N=M=50{,}000$, the summary table uses $N=M=100{,}000$.
 The run loop is the outermost loop, so a slow phase of the laptop affects all settings and not just one.
@@ -176,7 +176,7 @@ threads & time [s] & rel. & time [s] & rel. & \\\midrule
 \begin{tabular}{llrrrr}\toprule
 version & hardware & time [s] & GCUPS & speedup & peak memory [MB]\\\midrule
 \rows{summary_table.tex}\bottomrule\end{tabular}
-\caption{All versions for $N=M=100{,}000$, median of 5 runs (\code{logs/summary.log}). Speedup is relative to the sequential program. Memory is the largest process (\code{/usr/bin/time}); for MPI it is mostly the library itself.}\label{tab:sum}
+\caption{All versions for $N=M=100{,}000$, median of 5 runs (\code{logs/summary.log}). Speedup is relative to the sequential program. Memory is the largest process (\code{/usr/bin/time}); for MPI it is mostly the library itself. The GPU rows compare a Tesla T4 with one laptop core.}\label{tab:sum}
 \end{table}
 \begin{itemize}\itemsep1pt
 \item \textbf{Sequential}: limited by the dependency on the left neighbour, which forces one cell after the other.
